@@ -1,0 +1,10 @@
+{
+  "name": "friaje-plus-dashboard",
+  "version": "1.0.0",
+  "description": "FRIAJE+ — Tablero de priorización operativa ante heladas y friaje. GEOTÓN PERÚ 2026.",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public",
+    "build": "echo 'static site — no build step'"
+  }
+}

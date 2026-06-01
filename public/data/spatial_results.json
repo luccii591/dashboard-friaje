@@ -1,0 +1,103 @@
+{
+  "moran": {
+    "I": -0.2635,
+    "EI": -0.0833,
+    "z_sim": -1.1383,
+    "p_sim": 0.129,
+    "interpretacion": "tendencia al agrupamiento, no significativa a esta escala"
+  },
+  "n_hotspots": 0,
+  "unidades": [
+    {
+      "unidad": "ANCASH",
+      "ipo": 0.6411,
+      "gi_z": 0.471,
+      "gi_p": 0.224,
+      "hotspot": false
+    },
+    {
+      "unidad": "APURIMAC",
+      "ipo": 0.6399,
+      "gi_z": -0.172,
+      "gi_p": 0.341,
+      "hotspot": false
+    },
+    {
+      "unidad": "AREQUIPA",
+      "ipo": 0.6268,
+      "gi_z": -0.355,
+      "gi_p": 0.172,
+      "hotspot": false
+    },
+    {
+      "unidad": "AYACUCHO",
+      "ipo": 0.6194,
+      "gi_z": -0.211,
+      "gi_p": 0.335,
+      "hotspot": false
+    },
+    {
+      "unidad": "CUSCO",
+      "ipo": 0.6409,
+      "gi_z": -0.114,
+      "gi_p": 0.364,
+      "hotspot": false
+    },
+    {
+      "unidad": "HUANCAVELICA",
+      "ipo": 0.6251,
+      "gi_z": -0.358,
+      "gi_p": 0.285,
+      "hotspot": false
+    },
+    {
+      "unidad": "HUANUCO",
+      "ipo": 0.668,
+      "gi_z": 0.053,
+      "gi_p": 0.376,
+      "hotspot": false
+    },
+    {
+      "unidad": "JUNIN",
+      "ipo": 0.6329,
+      "gi_z": -0.404,
+      "gi_p": 0.124,
+      "hotspot": false
+    },
+    {
+      "unidad": "LIMA",
+      "ipo": 0.6319,
+      "gi_z": -0.061,
+      "gi_p": 0.475,
+      "hotspot": false
+    },
+    {
+      "unidad": "MOQUEGUA",
+      "ipo": 0.5986,
+      "gi_z": 0.169,
+      "gi_p": 0.127,
+      "hotspot": false
+    },
+    {
+      "unidad": "PASCO",
+      "ipo": 0.6073,
+      "gi_z": -0.034,
+      "gi_p": 0.324,
+      "hotspot": false
+    },
+    {
+      "unidad": "PUNO",
+      "ipo": 0.6389,
+      "gi_z": 0.177,
+      "gi_p": 0.327,
+      "hotspot": false
+    },
+    {
+      "unidad": "TACNA",
+      "ipo": 0.6951,
+      "gi_z": 0.352,
+      "gi_p": 0.147,
+      "hotspot": false
+    }
+  ]
+}

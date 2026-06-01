@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRIAJE+ | Sala situacional de priorización operativa</title>
+<link href="lib/maplibre-gl.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#ffffff;--panel2:#f9fbfe;--ink:#17202b;--muted:#6b7788;
+  --line:#dbe3ee;--blue:#1f5eff;--cyan:#00a7c8;--green:#0f9b6d;--amber:#d98913;
+  --orange:#e65c2f;--red:#a7261d;--wine:#691a17;--shadow:0 18px 46px rgba(28,45,72,.12);
+  --r:8px;--mono:"Segoe UI Mono",Consolas,monospace;--sans:"Segoe UI",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);letter-spacing:0}
+button,input,select{font:inherit}
+.shell{min-height:100vh;display:grid;grid-template-columns:300px 1fr;background:
+  linear-gradient(180deg,#eef4fb 0,#f7f9fd 44%,#eef4fb 100%)}
+.side{background:#101a28;color:#eaf1fb;padding:22px 18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.mark{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#e84c2a,#ffc24c);display:grid;place-items:center;color:white;font-weight:900}
+.brand h1{font-size:20px;line-height:1;margin:0}.brand p{margin:4px 0 0;color:#9fb1c8;font-size:12px}
+.navtitle{font-size:11px;text-transform:uppercase;color:#8fa3bd;font-weight:700;margin-top:6px}
+.filter{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:12px}
+.filter label{display:block;font-size:11px;text-transform:uppercase;color:#aab8ca;font-weight:700;margin-bottom:8px}
+.filter select,.filter input{width:100%;border:1px solid rgba(255,255,255,.15);background:#172438;color:#f7fbff;border-radius:7px;padding:9px 10px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid rgba(255,255,255,.16);background:#172438;color:#cbd8ea;border-radius:999px;padding:7px 10px;font-size:12px;cursor:pointer}
+.chip.on{background:#f4b642;color:#1f1a12;border-color:#f4b642;font-weight:800}
+.legend{display:grid;gap:8px;font-size:12px;color:#b8c7da}
+.legend span{display:flex;align-items:center;gap:8px}.sw{width:16px;height:10px;border-radius:2px}
+.note{margin-top:auto;color:#94a9c3;font-size:12px;line-height:1.45;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+.main{padding:22px;min-width:0}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin-bottom:16px}
+.eyebrow{color:#31557f;font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+.hero h2{font-size:31px;margin:6px 0 7px;line-height:1.08;letter-spacing:0}
+.hero p{margin:0;color:var(--muted);font-size:14px;max-width:900px}
+.stamp{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r);padding:12px 14px;min-width:210px}
+.stamp b{display:block;font-size:22px}.stamp span{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 15px;min-height:104px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+.kpi.r:before{background:var(--red)}.kpi.o:before{background:var(--orange)}.kpi.g:before{background:var(--green)}.kpi.c:before{background:var(--cyan)}
+.kpi .l{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:800}.kpi .v{font-size:29px;font-weight:850;margin:7px 0 2px}.kpi .d{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(520px,1.35fr) minmax(360px,.65fr);gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8fbff)}
+.head h3{margin:0;font-size:14px}.head span{font-size:12px;color:var(--muted)}
+#map{height:562px;width:100%}.mapwrap{position:relative}.mapnote{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 12px;font-size:11px;color:var(--muted);max-width:280px}
+.detail{display:grid;gap:12px;padding:14px}
+.selname{font-size:20px;font-weight:850}.seldep{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:800;margin-top:2px}
+.score{display:flex;align-items:center;gap:13px}.score .num{font-size:52px;line-height:1;font-weight:900;color:var(--red)}.score .band{border-radius:999px;padding:6px 10px;background:#fde9e4;color:#8d2017;font-size:12px;font-weight:850;text-transform:uppercase}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fact{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:10px}.fact b{display:block;font-size:18px}.fact span{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800}
+.why{display:grid;gap:8px}.whyrow{display:grid;grid-template-columns:92px 1fr 42px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.track{height:8px;background:#e8eef6;border-radius:999px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--red))}
+.mid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.chart{height:278px;padding:12px 14px}.chart svg{width:100%;height:100%;display:block}.axis{stroke:#cbd5e3;stroke-width:1}.gridline{stroke:#edf2f8;stroke-width:1}.lab{font-size:11px;fill:#6b7788}.barlabel{font-size:11px;fill:#314053;font-weight:700}
+.rank{max-height:356px;overflow:auto}.rank table{width:100%;border-collapse:collapse}.rank th{position:sticky;top:0;background:#f7faff;color:var(--muted);font-size:11px;text-transform:uppercase;text-align:left;padding:9px;border-bottom:1px solid var(--line);z-index:2}.rank td{padding:10px 9px;border-bottom:1px solid #edf2f8;font-size:13px}.rank tr{cursor:pointer}.rank tr:hover{background:#f7fbff}.pos{width:24px;height:24px;display:grid;place-items:center;background:#edf3fb;border-radius:6px;font-weight:850}.r{text-align:right}.pill{border-radius:999px;padding:4px 8px;font-size:11px;font-weight:850;text-transform:uppercase}.critico{background:#fde4df;color:#8d2017}.alto{background:#fff1d7;color:#946012}.medio{background:#e9f4ff;color:#1c5d93}.moderado{background:#e9f8f1;color:#13724f}.bajo{background:#eef2f7;color:#607086}
+.bottom{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}.insights{padding:14px;display:grid;gap:10px}.insight{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:11px 12px}.insight b{display:block;font-size:13px}.insight span{font-size:12px;color:var(--muted);line-height:1.4}
+.foot{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:14px}
+.popup{font-family:var(--sans);font-size:12px}.popup b{font-size:13px}
+@media(max-width:1180px){.shell{grid-template-columns:1fr}.side{position:relative;height:auto}.grid,.mid,.bottom,.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}#map{height:440px}}
+@media(max-width:720px){.main{padding:12px}.kpis{grid-template-columns:1fr}.hero h2{font-size:24px}.facts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="mark">F+</div><div><h1>FRIAJE+</h1><p>Sala situacional para Geotón Perú 2026</p></div></div>
+    <div class="navtitle">Exploración operativa</div>
+    <div class="filter"><label>Departamento</label><select id="depFilter"></select></div>
+    <div class="filter"><label>Buscar centro poblado</label><input id="search" type="search" placeholder="Ej. CCPP 0000764"></div>
+    <div class="filter"><label>Bandas IPO</label><div class="chips" id="bandChips"></div></div>
+    <div class="filter">
+      <label>Variable del mapa</label>
+      <select id="metric">
+        <option value="ipo">Prioridad operativa - IPO</option>
+        <option value="tmin">Temperatura mínima</option>
+        <option value="access">Tiempo a salud</option>
+      </select>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#691a17"></i>Crítico</span>
+      <span><i class="sw" style="background:#e65c2f"></i>Alto</span>
+      <span><i class="sw" style="background:#2a86c8"></i>Medio</span>
+      <span><i class="sw" style="background:#0f9b6d"></i>Moderado</span>
+    </div>
+    <div class="note">Datos precalculados por el pipeline Python FRIAJE+. El tablero se publica como sitio estático en Vercel y consume JSON/GeoJSON del MVP.</div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Presidencia del Consejo de Ministros - Territorio Resiliente</div>
+        <h2>Centro de comando para priorizar intervenciones ante heladas y friaje</h2>
+        <p>Convierte capas oficiales en una lista accionable por centro poblado: dónde intervenir primero, por qué, con qué severidad y qué tan aislado está de atención de salud.</p>
+      </div>
+      <div class="stamp"><b id="stampWeek">SE --</b><span>última corrida del MVP</span></div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid">
+      <div class="panel mapwrap">
+        <div class="head"><h3>Mapa vivo de prioridad territorial</h3><span id="mapMeta">centros poblados filtrados</span></div>
+        <div id="map"></div>
+        <div class="mapnote">Los puntos representan centros poblados del artefacto real <b>friaje_ccpp.geojson</b>. El color y tamaño cambian con filtros y variable seleccionada.</div>
+      </div>
+      <div class="panel">
+        <div class="head"><h3>Ficha del centro priorizado</h3><span id="selectedSource">ranking IPO</span></div>
+        <div class="detail">
+          <div><div class="selname" id="selName">Cargando...</div><div class="seldep" id="selDep"></div></div>
+          <div class="score"><div class="num" id="selIpo">--</div><div><div class="band" id="selBand">--</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Índice de Prioridad Operativa</div></div></div>
+          <div class="facts">
+            <div class="fact"><b id="selTmin">--</b><span>Tmin estimada</span></div>
+            <div class="fact"><b id="selAccess">--</b><span>minutos a salud</span></div>
+          </div>
+          <div class="why" id="why"></div>
+          <div class="insight"><b>Lectura operativa</b><span id="selText">El sistema selecciona los centros con mayor combinación de exposición térmica, aislamiento y prioridad territorial.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mid">
+      <div class="panel"><div class="head"><h3>Distribución por bandas IPO</h3><span>1164 CCPP</span></div><div class="chart" id="bandChart"></div></div>
+      <div class="panel"><div class="head"><h3>Top departamentos por IPO promedio</h3><span>agregación territorial</span></div><div class="chart" id="depChart"></div></div>
+    </section>
+
+    <section class="bottom">
+      <div class="panel">
+        <div class="head"><h3>Ranking operativo filtrable</h3><span id="rankMeta">top CCPP</span></div>
+        <div class="rank"><table><thead><tr><th></th><th>Centro poblado</th><th>Departamento</th><th class="r">Tmin</th><th class="r">Salud</th><th class="r">IPO</th><th>Banda</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h3>Relación acceso - prioridad</h3><span>aislamiento sanitario</span></div>
+        <div class="chart" id="scatter"></div>
+      </div>
+    </section>
+
+    <section class="mid">
+      <div class="panel"><div class="head"><h3>Severidad térmica</h3><span>histograma Tmin</span></div><div class="chart" id="tempChart"></div></div>
+      <div class="panel"><div class="head"><h3>Diagnóstico espacial</h3><span>libpysal / esda</span></div><div class="insights" id="spatialCards"></div></div>
+    </section>
+
+    <div class="foot"><span>Fuentes: GEO Perú, CENEPRED, INEI, MINSA, MTC, SENAMHI</span><span>Arquitectura: Python ETL + artefactos estáticos + Vercel</span></div>
+  </main>
+</div>
+
+<script src="lib/maplibre-gl.min.js"></script>
+<script>
+let DATA, CCPP, DEPS, SPATIAL, map, mapReady=false, selected=null;
+const state={dep:'__all', q:'', bands:new Set(['critico','alto','medio','moderado']), metric:'ipo'};
+const bandOrder=['critico','alto','medio','moderado','bajo'];
+const bandLabels={critico:'Crítico',alto:'Alto',medio:'Medio',moderado:'Moderado',bajo:'Bajo'};
+const bandColors={critico:'#691a17',alto:'#e65c2f',medio:'#2a86c8',moderado:'#0f9b6d',bajo:'#94a3b8'};
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('es-PE');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function metricColor(f){
+  const p=f.properties, v=Number(p[state.metric==='access'?'t_salud_min':state.metric]||0);
+  if(state.metric==='tmin') return v<=-14?'#691a17':v<=-10?'#e65c2f':v<=-7?'#d98913':'#2a86c8';
+  if(state.metric==='access') return v>=240?'#691a17':v>=160?'#e65c2f':v>=90?'#d98913':'#0f9b6d';
+  return bandColors[p.banda]||'#94a3b8';
+}
+function asRow(f){
+  const p=f.properties; return {ccpp:p.ccpp||'CCPP',dep:p.departamento||p.dep||'',ipo:+p.ipo||0,banda:p.banda||'bajo',tmin:+p.tmin||0,t_salud:+(p.t_salud_min||p.t_salud||0),geometry:f.geometry};
+}
+function filtered(){
+  return CCPP.features.map(asRow).filter(r=>
+    (state.dep==='__all'||r.dep===state.dep) &&
+    state.bands.has(r.banda) &&
+    (!state.q || (r.ccpp+' '+r.dep).toLowerCase().includes(state.q))
+  ).sort((a,b)=>b.ipo-a.ipo);
+}
+function featureFromRow(r){return {type:'Feature',geometry:r.geometry,properties:{...r,color:metricColor({properties:r})}}}
+function coldAlertCount(){return CCPP.features.filter(f=>Number(f.properties.tmin)<=-10).length}
+function renderKpis(){
+  const k=DATA.kpis, total=CCPP.features.length, bands=countBands(CCPP.features.map(asRow));
+  const items=[
+    ['','Población riesgo muy alto',(k.poblacion_riesgo_muy_alto/1000000).toFixed(2)+'M',fmt(k.menores_5)+' menores de 5 años'],
+    ['r','CCPP críticos',fmt(k.ccpp_criticos),pct(k.ccpp_criticos,total)+'% del universo procesado'],
+    ['o','Alertas por Tmin',fmt(coldAlertCount()),'Tmin menor o igual a -10 °C'],
+    ['g','Banda alta',fmt(bands.alto||0),'centros con IPO >= 0.70'],
+    ['c','IPO máximo',Number(k.ipo_max).toFixed(2),'semana epidemiológica '+k.semana]
+  ];
+  $('kpis').innerHTML=items.map(i=>`<div class="kpi ${i[0]}"><div class="l">${i[1]}</div><div class="v">${i[2]}</div><div class="d">${i[3]}</div></div>`).join('');
+  $('stampWeek').textContent='SE '+k.semana;
+}
+function countBands(rows){return rows.reduce((a,r)=>{a[r.banda]=(a[r.banda]||0)+1;return a},{})}
+function initFilters(){
+  const deps=[...new Set(CCPP.features.map(f=>f.properties.departamento).filter(Boolean))].sort();
+  $('depFilter').innerHTML='<option value="__all">Todos los departamentos</option>'+deps.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('bandChips').innerHTML=bandOrder.slice(0,4).map(b=>`<button class="chip on" data-band="${b}">${bandLabels[b]}</button>`).join('');
+  $('depFilter').onchange=e=>{state.dep=e.target.value; renderAll()};
+  $('search').oninput=e=>{state.q=e.target.value.trim().toLowerCase(); renderAll()};
+  $('metric').onchange=e=>{state.metric=e.target.value; renderAll()};
+  $('bandChips').onclick=e=>{const b=e.target.dataset.band;if(!b)return; state.bands.has(b)?state.bands.delete(b):state.bands.add(b); e.target.classList.toggle('on'); renderAll()};
+}
+function renderRank(){
+  const rows=filtered();
+  $('rankMeta').textContent=fmt(rows.length)+' centros filtrados';
+  $('mapMeta').textContent=fmt(rows.length)+' CCPP visibles';
+  $('rankBody').innerHTML=rows.slice(0,24).map((r,i)=>`<tr data-id="${esc(r.ccpp)}"><td><span class="pos">${i+1}</span></td><td><b>${esc(r.ccpp)}</b></td><td>${esc(r.dep)}</td><td class="r">${r.tmin.toFixed(1)}°</td><td class="r">${Math.round(r.t_salud)} min</td><td class="r"><b>${r.ipo.toFixed(3)}</b></td><td><span class="pill ${r.banda}">${bandLabels[r.banda]||r.banda}</span></td></tr>`).join('');
+  $('rankBody').onclick=e=>{const tr=e.target.closest('tr'); if(!tr)return; const r=rows.find(x=>x.ccpp===tr.dataset.id); if(r) selectRow(r,true)};
+  if(!selected && rows[0]) selectRow(rows[0],false);
+}
+function selectRow(r,fly){
+  selected=r;
+  $('selName').textContent=r.ccpp;$('selDep').textContent=r.dep;$('selIpo').textContent=r.ipo.toFixed(2);
+  $('selBand').textContent=bandLabels[r.banda]||r.banda;$('selBand').className='band '+r.banda;
+  $('selTmin').textContent=r.tmin.toFixed(1)+'°C';$('selAccess').textContent=Math.round(r.t_salud)+' min';
+  const cold=clamp(Math.abs(r.tmin)/16,0,1), access=clamp(r.t_salud/320,0,1), ipo=clamp(r.ipo,0,1);
+  $('why').innerHTML=[
+    ['IPO',ipo],['Frío',cold],['Aislamiento',access],['Urgencia',clamp((ipo+cold+access)/3,0,1)]
+  ].map(x=>`<div class="whyrow"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${Math.round(x[1]*100)}%"></div></div><b>${Math.round(x[1]*100)}</b></div>`).join('');
+  $('selText').textContent=`${r.ccpp} entra en prioridad ${bandLabels[r.banda].toLowerCase()} por IPO ${r.ipo.toFixed(3)}, Tmin ${r.tmin.toFixed(1)} °C y ${Math.round(r.t_salud)} minutos estimados hacia salud resolutiva.`;
+  if(fly && mapReady && r.geometry){map.flyTo({center:r.geometry.coordinates,zoom:7.2,speed:1.2});}
+}
+function renderCharts(){
+  const rows=CCPP.features.map(asRow), frows=filtered();
+  drawBands(rows); drawDeps(); drawScatter(frows); drawTemp(rows); drawSpatial();
+}
+function drawBands(rows){
+  const counts=countBands(rows), total=rows.length, W=360,H=220,cx=112,cy=108,r=72,sw=26; let a=-Math.PI/2, paths='';
+  bandOrder.forEach(b=>{const v=counts[b]||0, da=v/total*Math.PI*2, a2=a+da; const large=da>Math.PI?1:0;
+    const x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    const x3=cx+(r-sw)*Math.cos(a2),y3=cy+(r-sw)*Math.sin(a2),x4=cx+(r-sw)*Math.cos(a),y4=cy+(r-sw)*Math.sin(a);
+    if(v) paths+=`<path d="M${x1},${y1}A${r},${r} 0 ${large} 1 ${x2},${y2}L${x3},${y3}A${r-sw},${r-sw} 0 ${large} 0 ${x4},${y4}Z" fill="${bandColors[b]}"/>`; a=a2;});
+  const legend=bandOrder.map((b,i)=>`<g transform="translate(220 ${42+i*30})"><rect width="12" height="12" rx="2" fill="${bandColors[b]}"/><text x="20" y="11" class="barlabel">${bandLabels[b]}: ${counts[b]||0}</text></g>`).join('');
+  $('bandChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${paths}<text x="${cx}" y="${cy-4}" text-anchor="middle" style="font-size:24px;font-weight:900">${total}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" class="lab">CCPP</text>${legend}</svg>`;
+}
+function drawDeps(){
+  const deps=[...DATA.departamentos].sort((a,b)=>b.ipo-a.ipo).slice(0,10), W=520,H=240, left=92, top=18, bh=17, gap=6, max=Math.max(...deps.map(d=>d.ipo));
+  const bars=deps.map((d,i)=>{const y=top+i*(bh+gap), w=(W-left-60)*(d.ipo/max); return `<text x="4" y="${y+13}" class="barlabel">${esc(d.dep)}</text><rect x="${left}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${d.ipo>=.67?'#e65c2f':'#2a86c8'}"/><text x="${left+w+8}" y="${y+13}" class="lab">${d.ipo.toFixed(3)}</text>`}).join('');
+  $('depChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${bars}</svg>`;
+}
+function drawScatter(rows){
+  const pts=rows.slice(0,260), W=520,H=240,l=42,r=14,t=18,b=34, maxX=Math.max(260,...pts.map(p=>p.t_salud)), minY=.42,maxY=.86;
+  const x=v=>l+(v/maxX)*(W-l-r), y=v=>t+(1-(v-minY)/(maxY-minY))*(H-t-b);
+  const dots=pts.map(p=>`<circle cx="${x(p.t_salud)}" cy="${y(p.ipo)}" r="${p.banda==='critico'?5:3.5}" fill="${bandColors[p.banda]||'#888'}" opacity=".72"><title>${esc(p.ccpp)} - IPO ${p.ipo.toFixed(3)}</title></circle>`).join('');
+  $('scatter').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${l}" y1="${H-b}" x2="${W-r}" y2="${H-b}" class="axis"/><line x1="${l}" y1="${t}" x2="${l}" y2="${H-b}" class="axis"/><text x="${W/2}" y="${H-6}" text-anchor="middle" class="lab">minutos a salud resolutiva</text><text x="8" y="18" class="lab">IPO</text>${dots}</svg>`;
+}
+function drawTemp(rows){
+  const bins=[-18,-16,-14,-12,-10,-8,-6,-4], counts=bins.slice(0,-1).map((b,i)=>rows.filter(r=>r.tmin>=b&&r.tmin<bins[i+1]).length);
+  const W=520,H=240,l=42,b=34,t=20,g=8,bw=(W-l-20)/counts.length-g,max=Math.max(...counts);
+  const bars=counts.map((c,i)=>{const h=(H-t-b)*(c/max), x=l+i*(bw+g), y=H-b-h; return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${bins[i+1]<=-10?'#e65c2f':'#2a86c8'}"/><text x="${x+bw/2}" y="${H-12}" text-anchor="middle" class="lab">${bins[i]} a ${bins[i+1]}</text><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" class="barlabel">${c}</text>`}).join('');
+  $('tempChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${l}" y1="${H-b}" x2="${W-12}" y2="${H-b}" class="axis"/>${bars}</svg>`;
+}
+function drawSpatial(){
+  const m=SPATIAL.moran;
+  $('spatialCards').innerHTML=[
+    ['Moran global',`I = ${Number(m.I).toFixed(4)} | p = ${Number(m.p_sim).toFixed(3)}`],
+    ['Lectura estadística',m.interpretacion],
+    ['Getis-Ord Gi*',`${SPATIAL.n_hotspots} hotspots significativos a escala departamental`],
+    ['Implicancia', 'El valor operativo aparece al bajar de departamento a centro poblado: el ranking fino evita diluir urgencias locales.']
+  ].map(x=>`<div class="insight"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+function renderMap(){
+  const rows=filtered();
+  const fc={type:'FeatureCollection',features:rows.map(featureFromRow)};
+  if(mapReady){
+    map.getSource('ccpp').setData(fc);
+    return;
+  }
+  try{
+    map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#e8eef6'}}]},center:[-73.3,-12.6],zoom:4.65,attributionControl:false});
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+    map.on('load',()=>{
+      const dmap={}; DATA.departamentos.forEach(d=>dmap[d.dep]=d.ipo);
+      DEPS.features.forEach(f=>{const n=f.properties.NOMBDEP; f.properties.ipo=dmap[n]||0;});
+      map.addSource('deps',{type:'geojson',data:DEPS});
+      map.addLayer({id:'deps-fill',type:'fill',source:'deps',paint:{'fill-color':['interpolate',['linear'],['get','ipo'],0,'#dce4ef',.55,'#d8ecf0',.62,'#f3c37f',.68,'#e65c2f',.72,'#691a17'],'fill-opacity':.8}});
+      map.addLayer({id:'deps-line',type:'line',source:'deps',paint:{'line-color':'#fff','line-width':.8}});
+      map.addSource('ccpp',{type:'geojson',data:fc});
+      map.addLayer({id:'ccpp',type:'circle',source:'ccpp',paint:{'circle-radius':['interpolate',['linear'],['get','ipo'],.45,3,.70,5,.84,9],'circle-color':['get','color'],'circle-opacity':.76,'circle-stroke-color':'#fff','circle-stroke-width':1.2}});
+      map.on('mouseenter','ccpp',()=>map.getCanvas().style.cursor='pointer');
+      map.on('mouseleave','ccpp',()=>map.getCanvas().style.cursor='');
+      map.on('click','ccpp',e=>{const p=e.features[0].properties; const r=asRow({properties:p,geometry:e.features[0].geometry}); selectRow(r,false); new maplibregl.Popup({className:'popup'}).setLngLat(e.lngLat).setHTML(`<b>${esc(r.ccpp)}</b><br>${esc(r.dep)}<br>IPO ${r.ipo.toFixed(3)} - ${bandLabels[r.banda]}<br>Tmin ${r.tmin.toFixed(1)} °C | Salud ${Math.round(r.t_salud)} min`).addTo(map);});
+      mapReady=true; renderMap();
+    });
+  }catch(e){renderFallback(fc)}
+}
+function renderFallback(fc){
+  const pts=fc.features.slice(0,400).map(f=>`<circle cx="${250+(f.geometry.coordinates[0]+74)*30}" cy="${160+(f.geometry.coordinates[1]+12)*-26}" r="3" fill="${f.properties.color}" opacity=".75"/>`).join('');
+  $('map').innerHTML=`<svg viewBox="0 0 640 520" width="100%" height="100%" style="background:#e8eef6">${pts}</svg>`;
+}
+function renderAll(){renderKpis();renderRank();renderCharts();renderMap()}
+async function init(){
+  [DATA,CCPP,SPATIAL,DEPS]=await Promise.all([
+    fetch('data/friaje_data.json').then(r=>r.json()),
+    fetch('data/friaje_ccpp.geojson').then(r=>r.json()),
+    fetch('data/spatial_results.json').then(r=>r.json()),
+    fetch('data/peru_dep.geojson').then(r=>r.json())
+  ]);
+  initFilters(); renderAll();
+}
+init();
+</script>
+</body>
+</html>

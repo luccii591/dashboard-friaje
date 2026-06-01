@@ -1,0 +1,253 @@
+{
+  "kpis": {
+    "poblacion_riesgo_muy_alto": 1944767,
+    "menores_5": 160410,
+    "adultos_mayores": 252210,
+    "pct_vivienda_adobe": 41.5,
+    "ipo_max": 0.84,
+    "ccpp_criticos": 14,
+    "semana": 30
+  },
+  "ranking": [
+    {
+      "ccpp": "CCPP 0000764",
+      "dep": "APURIMAC",
+      "tmin": -13.044,
+      "t_salud": 219.0,
+      "ipo": 0.842,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0001108",
+      "dep": "TACNA",
+      "tmin": -15.705,
+      "t_salud": 258.0,
+      "ipo": 0.829,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000973",
+      "dep": "ANCASH",
+      "tmin": -8.876,
+      "t_salud": 248.0,
+      "ipo": 0.826,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000971",
+      "dep": "ANCASH",
+      "tmin": -8.624,
+      "t_salud": 319.0,
+      "ipo": 0.825,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000864",
+      "dep": "JUNIN",
+      "tmin": -9.836,
+      "t_salud": 174.0,
+      "ipo": 0.818,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0001132",
+      "dep": "TACNA",
+      "tmin": -15.236,
+      "t_salud": 317.0,
+      "ipo": 0.812,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000246",
+      "dep": "CUSCO",
+      "tmin": -12.42,
+      "t_salud": 127.0,
+      "ipo": 0.811,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000999",
+      "dep": "ANCASH",
+      "tmin": -9.78,
+      "t_salud": 206.0,
+      "ipo": 0.81,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000006",
+      "dep": "PUNO",
+      "tmin": -12.234,
+      "t_salud": 165.0,
+      "ipo": 0.809,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000937",
+      "dep": "ANCASH",
+      "tmin": -9.86,
+      "t_salud": 256.0,
+      "ipo": 0.809,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000984",
+      "dep": "ANCASH",
+      "tmin": -7.601,
+      "t_salud": 214.0,
+      "ipo": 0.809,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000807",
+      "dep": "AREQUIPA",
+      "tmin": -14.271,
+      "t_salud": 215.0,
+      "ipo": 0.807,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0001113",
+      "dep": "TACNA",
+      "tmin": -15.376,
+      "t_salud": 187.0,
+      "ipo": 0.803,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000231",
+      "dep": "PUNO",
+      "tmin": -14.345,
+      "t_salud": 156.0,
+      "ipo": 0.8,
+      "banda": "critico"
+    },
+    {
+      "ccpp": "CCPP 0000485",
+      "dep": "HUANCAVELICA",
+      "tmin": -10.955,
+      "t_salud": 144.0,
+      "ipo": 0.797,
+      "banda": "alto"
+    },
+    {
+      "ccpp": "CCPP 0001064",
+      "dep": "HUANUCO",
+      "tmin": -8.694,
+      "t_salud": 178.0,
+      "ipo": 0.797,
+      "banda": "alto"
+    },
+    {
+      "ccpp": "CCPP 0000296",
+      "dep": "CUSCO",
+      "tmin": -11.015,
+      "t_salud": 134.0,
+      "ipo": 0.793,
+      "banda": "alto"
+    },
+    {
+      "ccpp": "CCPP 0001081",
+      "dep": "HUANUCO",
+      "tmin": -8.449,
+      "t_salud": 260.0,
+      "ipo": 0.792,
+      "banda": "alto"
+    },
+    {
+      "ccpp": "CCPP 0000967",
+      "dep": "ANCASH",
+      "tmin": -7.291,
+      "t_salud": 318.0,
+      "ipo": 0.789,
+      "banda": "alto"
+    },
+    {
+      "ccpp": "CCPP 0001070",
+      "dep": "HUANUCO",
+      "tmin": -8.615,
+      "t_salud": 184.0,
+      "ipo": 0.789,
+      "banda": "alto"
+    }
+  ],
+  "departamentos": [
+    {
+      "dep": "TACNA",
+      "ipo": 0.695,
+      "poblacion": 52082,
+      "distritos": 36
+    },
+    {
+      "dep": "HUANUCO",
+      "ipo": 0.668,
+      "poblacion": 79151,
+      "distritos": 47
+    },
+    {
+      "dep": "ANCASH",
+      "ipo": 0.641,
+      "poblacion": 104266,
+      "distritos": 68
+    },
+    {
+      "dep": "CUSCO",
+      "ipo": 0.641,
+      "poblacion": 268736,
+      "distritos": 164
+    },
+    {
+      "dep": "APURIMAC",
+      "ipo": 0.64,
+      "poblacion": 176662,
+      "distritos": 105
+    },
+    {
+      "dep": "PUNO",
+      "ipo": 0.639,
+      "poblacion": 412164,
+      "distritos": 231
+    },
+    {
+      "dep": "JUNIN",
+      "ipo": 0.633,
+      "poblacion": 121629,
+      "distritos": 75
+    },
+    {
+      "dep": "LIMA",
+      "ipo": 0.632,
+      "poblacion": 23552,
+      "distritos": 19
+    },
+    {
+      "dep": "AREQUIPA",
+      "ipo": 0.627,
+      "poblacion": 158077,
+      "distritos": 88
+    },
+    {
+      "dep": "HUANCAVELICA",
+      "ipo": 0.625,
+      "poblacion": 231408,
+      "distritos": 135
+    },
+    {
+      "dep": "AYACUCHO",
+      "ipo": 0.619,
+      "poblacion": 198316,
+      "distritos": 121
+    },
+    {
+      "dep": "PASCO",
+      "ipo": 0.607,
+      "poblacion": 86372,
+      "distritos": 43
+    },
+    {
+      "dep": "MOQUEGUA",
+      "ipo": 0.599,
+      "poblacion": 31383,
+      "distritos": 32
+    }
+  ]
+}
